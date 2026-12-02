@@ -1,7 +1,6 @@
 import { randomBytes } from "node:crypto";
-import { fileURLToPath } from "node:url";
 import { eq } from "drizzle-orm";
-import { db, pool, runMigrations } from "./db";
+import { db } from "./db";
 import { env } from "./env";
 import { hashPassword } from "./auth";
 import { ensureAutomations } from "./messaging";
@@ -98,6 +97,8 @@ async function seedDemo() {
       replyToEmail: "hello@samplekitchen.example",
       postalAddress: "123 Sample Street, Reno, NV 89501",
       googleReviewUrl: "https://www.google.com/maps",
+      welcomeRewardCostCents: 180,
+      returnRewardCostCents: 320,
       checklist: ["reward", "qr", "script"],
       createdAt: new Date(now - 75 * DAY),
     })
@@ -177,6 +178,13 @@ async function seedDemo() {
       issuedAt: m.createdAt, expiresAt: new Date(m.createdAt.getTime() + 60 * DAY),
       redeemedAt: counted >= 2 && rand() < 0.7 ? new Date(Math.min(now, m.createdAt.getTime() + (5 + rand() * 20) * DAY)) : null,
     });
+    if (counted >= 2) {
+      rewardRows.push({
+        restaurantId: r.id, memberId: m.id, type: "return_visit", description: r.returnReward, code: code(),
+        issuedAt: last, expiresAt: new Date(last.getTime() + 60 * DAY),
+        redeemedAt: counted >= 3 && rand() < 0.6 ? new Date(Math.min(now, last.getTime() + 2 * DAY)) : null,
+      });
+    }
     if (counted >= r.visitGoal) {
       rewardRows.push({
         restaurantId: r.id, memberId: m.id, type: "visit_goal", description: r.visitGoalReward, code: code(),
@@ -273,12 +281,4 @@ export async function seed() {
   await seedPlans();
   await seedAdmin();
   await seedDemo();
-}
-
-// Allows `npm run db:seed` to run this file on its own.
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  runMigrations()
-    .then(seed)
-    .then(() => pool.end())
-    .then(() => console.log("Seed complete."));
 }

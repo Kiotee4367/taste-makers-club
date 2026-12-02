@@ -9,7 +9,8 @@
     "start": "NODE_ENV=production node dist/index.js",
     "check": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:seed": "tsx server/seed.ts"
+    "db:migrate": "tsx server/migrate.ts",
+    "build:vercel": "node scripts/build-vercel.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",

@@ -5,7 +5,12 @@ import path from "node:path";
 import { env } from "./env";
 import * as schema from "@shared/schema";
 
-export const pool = new pg.Pool({ connectionString: env.databaseUrl });
+const url = new URL(env.databaseUrl);
+const local = ["localhost", "127.0.0.1"].includes(url.hostname);
+// Hosted databases need an encrypted connection. If the address says how (sslmode=...), that wins.
+const ssl = local || url.searchParams.has("sslmode") ? undefined : { rejectUnauthorized: false };
+
+export const pool = new pg.Pool({ connectionString: env.databaseUrl, ssl, max: env.onVercel ? 3 : 10 });
 export const db = drizzle(pool, { schema });
 
 export async function runMigrations() {

@@ -3,6 +3,7 @@ import { and, eq, gte, ilike, isNotNull, isNull, lte, sql, type SQL } from "driz
 import { db } from "./db";
 import { env } from "./env";
 import {
+  AUTOMATION_TYPES,
   automations,
   campaigns,
   members,
@@ -156,7 +157,7 @@ async function sendSmsViaTwilio(to: string, body: string): Promise<void> {
 export async function issueReward(args: {
   restaurant: Restaurant;
   memberId: number;
-  type: "welcome" | "visit_goal" | "birthday" | "offer";
+  type: AutomationType | "offer";
   description: string;
   expiresAt: Date | null;
   campaignId?: number;
@@ -268,7 +269,7 @@ export async function sendToMember(args: SendArgs): Promise<Message | null> {
 /* ------------------------------------------------------------------ */
 
 export async function ensureAutomations(restaurantId: number) {
-  for (const type of ["welcome", "birthday", "visit_goal"] as const) {
+  for (const type of AUTOMATION_TYPES) {
     await db
       .insert(automations)
       .values({ restaurantId, type, ...AUTOMATION_DEFAULTS[type], sendEmail: true, sendSms: type === "welcome" })
@@ -307,6 +308,10 @@ function daysFromNow(days: number): Date {
 
 export function welcomeRewardFor(restaurant: Restaurant) {
   return { description: restaurant.welcomeReward, expiresAt: daysFromNow(60) };
+}
+
+export function returnRewardFor(restaurant: Restaurant) {
+  return { description: restaurant.returnReward, expiresAt: daysFromNow(60) };
 }
 
 export function visitRewardFor(restaurant: Restaurant) {

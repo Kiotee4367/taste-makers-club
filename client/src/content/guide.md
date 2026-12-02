@@ -151,6 +151,41 @@ Building the list is a staff habit, not a software project. Here is the playbook
 
 Friendly beats pushy. A warm ask from a server the guest likes is the best sign-up tool you have.
 
+## **The Three-Visit Playbook: Jon Taffer’s Red Napkin Method**
+
+This method belongs to Jon Taffer, host of Bar Rescue. He laid it out in a 2017 conversation with Gary Vaynerchuk, and it pairs with the Taste Makers Club: stop marketing for one visit and start marketing for three (Vaynerchuk, 2017).
+
+### **The Math Behind Three Visits**
+
+Taffer’s numbers for guests who get a flawless experience each time (Vaynerchuk, 2017):
+
+* After one visit: about a 40% chance they come back a second time  
+* After two visits: about a 42% chance of a third visit  
+* After three visits: better than a 70% chance of a fourth visit
+
+These are Taffer’s figures from the field, not a published study. They point the same way as the Paytronix data in Part One: a habit forms after a handful of great visits. Build your offers to carry a new guest through visit three, and the fourth visit takes care of itself.
+
+### **How the System Works on the Floor**
+
+1. **Mark first-timers with a red napkin:** first-time guests get a red napkin while everyone else gets white, so servers, managers and the kitchen know who needs extra attention  
+2. **Bring them in with something free:** Taffer’s example is a coupon for a free rib dinner with no strings attached, which cost him about \$4.65 per guest  
+3. **Send the manager to the table:** the manager stops by, asks how the meal was, and makes the guest feel known  
+4. **Earn visit two before they leave:** the manager writes an offer on the back of a business card, such as \$5 off a dish that breaks even, like chicken  
+5. **Earn visit three the same way:** on visit two, the manager hands over a card for a free slice of cheesecake, which costs about \$1.35
+
+Taffer puts the total at about \$6 to carry a guest through three visits. Traditional media, by his count, costs \$40 to \$80 for each new guest (Vaynerchuk, 2017).
+
+Lead with free, not discounts. Taffer warns that guests get hooked on discounts, while a free item brings them back without training them to wait for the next deal (Vaynerchuk, 2017).
+
+**“Market to three visits, not one.” (Jon Taffer)**
+
+### **Connect It to Your Taste Makers Club**
+
+* Invite every red-napkin table to join the Taste Makers Club before the check arrives  
+* Track each member’s visit count in your POS or list so the team knows who is on visit one, two or three  
+* Back up the handwritten card with a welcome text or email, never replace it  
+* Pick a high-margin item for each free offer and price every step before you launch
+
 ### **Stay Compliant**
 
 Text marketing rules keep changing. This section is general information, not legal advice. Have your attorney review your sign-up form and text program before you launch:
@@ -267,11 +302,15 @@ Tie themed nights to the Reno calendar. Artown runs all of July, Hot August Nigh
 
 Bryan Cave Leighton Paisner. (2025, March 18). The TCPA’s new opt-out rules take effect on April 11, 2025: What does this mean for businesses? [bclplaw.com](https://www.bclplaw.com/en-US/events-insights-news/the-tcpas-new-opt-out-rules-take-effect-on-april-11-2025-what-does-this-mean-for-businesses.html)
 
+Everyone needs to use the red napkin strategy. (n.d.). Medium. [medium.com](https://kmtharakan.medium.com/red-napkins-ff7589ba2b9b)
+
 Faegre Drinker. (2026, October 27). New FCC rule gives callers more control over TCPA opt-outs, if they act. [faegredrinker.com](https://www.faegredrinker.com/en/insights/publications/2026/10/new-fcc-rule-gives-callers-more-control-over-tcpa-opt-outs-if-they-act)
 
 Federal Trade Commission. (n.d.). CAN-SPAM Act: A compliance guide for business. [ftc.gov](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
 
 Travel Nevada. (2026). Reno is Artown and Great Reno Balloon Race event listings. [travelnevada.com](https://travelnevada.com/events/great-reno-balloon-race/)
+
+Vaynerchuk, G. (2017, July 17). The three best restaurant tips for customer retention \[with Jon Taffer\]. [garyvaynerchuk.com](https://garyvaynerchuk.com/three-best-restaurant-tips-customer-retention/)
 
 Visit Reno Tahoe. (2025, July 28). End-of-summer and fall events announcement. [rscva.com](https://www.rscva.com/?p=7155)
 

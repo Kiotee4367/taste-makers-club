@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white text-slate-900 antialiased; }
+  :focus-visible { @apply outline-none ring-2 ring-blue-500 ring-offset-2; }
+}
+
+@layer components {
+  .prose-guide h1 { @apply mt-12 text-3xl font-bold tracking-tight text-slate-900; }
+  .prose-guide h2 { @apply mt-10 text-2xl font-bold tracking-tight text-slate-900; }
+  .prose-guide h3 { @apply mt-8 text-lg font-semibold text-slate-900; }
+  .prose-guide p { @apply mt-4 leading-7 text-slate-700; }
+  .prose-guide ul { @apply mt-4 list-disc space-y-2 pl-6 text-slate-700; }
+  .prose-guide ol { @apply mt-4 list-decimal space-y-2 pl-6 text-slate-700; }
+  .prose-guide li { @apply leading-7; }
+  .prose-guide a { @apply font-medium text-blue-700 underline underline-offset-2 hover:text-blue-900; }
+  .prose-guide strong { @apply font-semibold text-slate-900; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  .print-only { display: block !important; }
+  body { background: white; }
+}
+.print-only { display: none; }

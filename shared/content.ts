@@ -51,6 +51,11 @@ export const AUTOMATION_INFO: Record<AutomationType, { title: string; when: stri
     when: "Sent right after a guest joins",
     why: "Deliver the reward while the visit is fresh.",
   },
+  return_visit: {
+    title: "Visit-three offer",
+    when: "Sent when a member's second visit is logged",
+    why: "Market to three visits, not one. This backs up the card your manager hands over at the table.",
+  },
   birthday: {
     title: "Birthday offer",
     when: "Sent a week or two before the birthday, good for the whole birthday month",
@@ -72,6 +77,12 @@ export const AUTOMATION_DEFAULTS: Record<
     emailBody:
       "Hi {{first_name}},\n\nThank you for joining the {{club}} at {{restaurant}}.\n\nYour welcome reward: {{offer}}.\nShow this code to your server: {{offer_link}}\n\nAs a member you get first word on new dishes, themed dinners and members-only offers.\n\nSee you soon,\n{{restaurant}}",
     smsBody: "{{restaurant}}: Welcome to the {{club}}, {{first_name}}! Your reward: {{offer}}. Show your code: {{offer_link}}",
+  },
+  return_visit: {
+    emailSubject: "Thanks for coming back, {{first_name}}",
+    emailBody:
+      "Hi {{first_name}},\n\nIt was great to see you again at {{restaurant}}.\n\nNext time, enjoy {{offer}}, on us.\nShow this code to your server: {{offer_link}}\n\nSee you soon,\n{{restaurant}}",
+    smsBody: "{{restaurant}}: Great to see you again, {{first_name}}! Next visit, enjoy {{offer}}, on us. Your code: {{offer_link}}",
   },
   birthday: {
     emailSubject: "Happy birthday month, {{first_name}}!",
@@ -303,7 +314,8 @@ export const LAUNCH_CHECKLIST: { id: string; week: number; text: string; href: s
   { id: "reward", week: 1, text: "Choose your sign-up reward", href: "/settings" },
   { id: "qr", week: 1, text: "Print table cards with your QR code", href: "/qr-code" },
   { id: "script", week: 1, text: "Train staff on the 10-second ask", href: "/team" },
-  { id: "automations", week: 2, text: "Set up your three automated messages: welcome, birthday and fourth visit", href: "/automations" },
+  { id: "playbook", week: 1, text: "Start the red napkin routine and price your three-visit offers", href: "/playbook" },
+  { id: "automations", week: 2, text: "Set up your automated messages: welcome, visit three, fourth visit and birthday", href: "/automations" },
   { id: "offer", week: 3, text: "Send your first members-only offer for your slowest night", href: "/campaigns" },
   { id: "review", week: 4, text: "Review list growth, clicks, redemptions and member revenue", href: "/app" },
 ];
@@ -320,3 +332,21 @@ export const BENCHMARKS = {
 export function staffScript(clubName: string, welcomeReward: string): string {
   return `Would you like to join our ${clubName}? You'll get ${welcomeReward}, plus first word on specials and themed dinners.`;
 }
+
+/** Jon Taffer's red napkin method, as described in the booklet (Vaynerchuk, 2017). */
+export const PLAYBOOK = {
+  sourceLabel: "Vaynerchuk, G. (2017). The three best restaurant tips for customer retention, with Jon Taffer",
+  sourceUrl: "https://garyvaynerchuk.com/three-best-restaurant-tips-customer-retention/",
+  odds: [
+    { after: "After one visit", chance: "about 40%", of: "chance of a second visit" },
+    { after: "After two visits", chance: "about 42%", of: "chance of a third visit" },
+    { after: "After three visits", chance: "better than 70%", of: "chance of a fourth visit" },
+  ],
+  floorSteps: [
+    { title: "Mark first-timers with a red napkin", text: "First-time guests get a red napkin while everyone else gets white, so servers, managers and the kitchen know who needs extra attention." },
+    { title: "Bring them in with something free", text: "Lead with a free item, not a discount. Guests get hooked on discounts. A free item brings them back without training them to wait for the next deal." },
+    { title: "Send the manager to the table", text: "The manager stops by, asks how the meal was, and makes the guest feel known." },
+    { title: "Earn visit two before they leave", text: "The manager writes an offer on the back of a business card. Invite the table to join your club before the check arrives." },
+    { title: "Earn visit three the same way", text: "On visit two, the manager hands over a card for another free item. The app backs it up with a text or email." },
+  ],
+};

@@ -1,5 +1,5 @@
 {
-  "id": "8c8ac728-004a-4b81-99b6-23f7536f7393",
+  "id": "2e482b8d-bc61-4e7d-a18e-0b666fd20d46",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -1001,6 +1001,25 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'a free dessert on your next visit'"
+        },
+        "return_reward": {
+          "name": "return_reward",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'a free appetizer on your next visit'"
+        },
+        "welcome_reward_cost_cents": {
+          "name": "welcome_reward_cost_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "return_reward_cost_cents": {
+          "name": "return_reward_cost_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
         },
         "visit_goal": {
           "name": "visit_goal",

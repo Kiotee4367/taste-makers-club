@@ -43,6 +43,11 @@ export const restaurants = pgTable("restaurants", {
   brandColor: varchar("brand_color", { length: 9 }).notNull().default("#2563eb"),
   // Rewards
   welcomeReward: varchar("welcome_reward", { length: 200 }).notNull().default("a free dessert on your next visit"),
+  // Offer handed over on visit two to earn visit three (the three-visit playbook)
+  returnReward: varchar("return_reward", { length: 200 }).notNull().default("a free appetizer on your next visit"),
+  // What each free item costs the restaurant, so the owner can price the playbook
+  welcomeRewardCostCents: integer("welcome_reward_cost_cents"),
+  returnRewardCostCents: integer("return_reward_cost_cents"),
   visitGoal: integer("visit_goal").notNull().default(4),
   visitGoalReward: varchar("visit_goal_reward", { length: 200 }).notNull().default("a free dessert"),
   birthdayReward: varchar("birthday_reward", { length: 200 }).notNull().default("a birthday treat on us"),
@@ -300,7 +305,7 @@ export const FREQUENCY_LABELS: Record<(typeof DINING_FREQUENCIES)[number], strin
 export const RESIDENCIES = ["local", "visitor"] as const;
 export const CHANNELS = ["email", "sms", "social"] as const;
 export const CAMPAIGN_STATUSES = ["draft", "scheduled", "sent", "failed"] as const;
-export const AUTOMATION_TYPES = ["welcome", "birthday", "visit_goal"] as const;
+export const AUTOMATION_TYPES = ["welcome", "return_visit", "visit_goal", "birthday"] as const;
 export type AutomationType = (typeof AUTOMATION_TYPES)[number];
 export type Channel = (typeof CHANNELS)[number];
 
@@ -327,6 +332,11 @@ const optionalInt = (min: number, max: number) =>
     (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
     z.number().int().min(min).max(max).optional(),
   );
+
+const optionalMoney = z.preprocess(
+  (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
+  z.number().min(0, "Enter an amount of 0 or more").max(1000).optional(),
+);
 
 /** Returns a US number in +1XXXXXXXXXX form, or null when it is not a valid 10-digit number. */
 export function normalizePhone(input: string): string | null {
@@ -396,7 +406,7 @@ export const joinSchema = z
     source: optionalText(60),
     staffId: optionalInt(1, 2147483647),
     // Hidden field real guests never fill in. Bots do.
-    website: z.string().max(0).optional(),
+    website: z.string().max(200).optional(),
   })
   .superRefine((v, ctx) => memberRules(v, ctx, true));
 export type JoinInput = z.input<typeof joinSchema>;
@@ -461,6 +471,9 @@ export const restaurantSettingsSchema = z.object({
   visitorLabel: z.string().trim().min(2).max(120),
   brandColor: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Pick a color"),
   welcomeReward: z.string().trim().min(2).max(200),
+  returnReward: z.string().trim().min(2).max(200),
+  welcomeRewardCost: optionalMoney,
+  returnRewardCost: optionalMoney,
   visitGoal: z.coerce.number().int().min(2).max(20),
   visitGoalReward: z.string().trim().min(2).max(200),
   birthdayReward: z.string().trim().min(2).max(200),

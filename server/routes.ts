@@ -14,6 +14,7 @@ import {
   ensureAutomations,
   isSimulated,
   preflight,
+  returnRewardFor,
   runAutomation,
   runBirthdayCheck,
   sendCampaign,
@@ -23,6 +24,7 @@ import {
   welcomeRewardFor,
 } from "./messaging";
 import {
+  AUTOMATION_TYPES,
   SMS_OPT_OUT_KEYWORDS,
   audienceSchema,
   automationSchema,
@@ -150,6 +152,9 @@ function memberValues(restaurant: Restaurant, v: CleanMember) {
   };
 }
 
+/** Sign-up spots inside the restaurant. Joining from one of these means the guest is dining with you now. */
+const ON_SITE_SOURCES = new Set(["table-tent", "check-presenter", "host-stand", "bar", "takeout-bag"]);
+
 /** Adds a visit, and fires the visit reward the moment a member reaches the goal. */
 async function recordVisit(restaurant: Restaurant, member: Member, amountCents: number | null, staffId: number | null) {
   await db.insert(visits).values({ restaurantId: restaurant.id, memberId: member.id, amountCents, staffId });
@@ -161,6 +166,9 @@ async function recordVisit(restaurant: Restaurant, member: Member, amountCents: 
   let reward = null;
   if (updated.visitCount === restaurant.visitGoal) {
     reward = await runAutomation(restaurant, updated, "visit_goal", visitRewardFor(restaurant));
+  } else if (updated.visitCount === 2) {
+    // Three-visit playbook: the second visit earns an offer for the third.
+    reward = await runAutomation(restaurant, updated, "return_visit", returnRewardFor(restaurant));
   }
   return { member: updated, reward };
 }
@@ -194,6 +202,21 @@ export function registerRoutes(app: Express) {
         await db.update(members).set({ smsConsent: false }).where(eq(members.phone, from));
       }
       res.type("text/xml").send("<Response></Response>");
+    }),
+  );
+
+  /* ------- Scheduled jobs on hosts without an always-on server (Vercel Cron) ------- */
+  app.get(
+    "/api/cron/:job",
+    h(async (req, res) => {
+      const given = Buffer.from(req.header("authorization") ?? "");
+      const expected = Buffer.from(`Bearer ${env.cronSecret}`);
+      if (!env.cronSecret || given.length !== expected.length || !timingSafeEqual(given, expected)) {
+        return res.status(401).json({ message: "Not allowed." });
+      }
+      if (req.params.job === "campaigns") return res.json({ sent: await sendDueCampaigns() });
+      if (req.params.job === "birthdays") return res.json({ sent: await sendBirthdayOffers() });
+      res.status(404).json({ message: "Unknown job." });
     }),
   );
 
@@ -260,10 +283,12 @@ export function registerRoutes(app: Express) {
     }
 
     const staffId = await validStaffId(restaurant.id, v.staffId);
-    const [member] = await db
+    const [created] = await db
       .insert(members)
       .values({ ...values, restaurantId: restaurant.id, entryMethod: "qr", staffId })
       .returning();
+    // A guest who scans the code at the table is on visit one.
+    const member = values.source && ON_SITE_SOURCES.has(values.source) ? (await recordVisit(restaurant, created, null, staffId)).member : created;
     const reward = await runAutomation(restaurant, member, "welcome", welcomeRewardFor(restaurant));
     res.json({ alreadyMember: false, reward: { description: reward.description, code: reward.code, expiresAt: reward.expiresAt } });
   }));
@@ -403,10 +428,13 @@ export function registerRoutes(app: Express) {
   api.patch("/restaurant", h(async (req, res) => {
     const { restaurant } = ctxOf(res);
     const v = restaurantSettingsSchema.parse(req.body);
+    const { welcomeRewardCost, returnRewardCost, ...rest } = v;
     const [updated] = await db
       .update(restaurants)
       .set({
-        ...v,
+        ...rest,
+        welcomeRewardCostCents: welcomeRewardCost === undefined ? null : Math.round(welcomeRewardCost * 100),
+        returnRewardCostCents: returnRewardCost === undefined ? null : Math.round(returnRewardCost * 100),
         senderName: v.senderName ?? null,
         replyToEmail: v.replyToEmail ?? null,
         postalAddress: v.postalAddress ?? null,
@@ -570,7 +598,8 @@ export function registerRoutes(app: Express) {
     const header = ["first_name", "last_name", "email", "mobile", "birthday", "favorite_dish", "dining_frequency", "home", "heard_about", "email_permission", "text_permission", "visits", "last_visit", "source", "joined"];
     const lines = rows.map((m) =>
       [
-        m.firstName, m.lastName, m.email, m.phone,
+        // Shown as 775-555-0123 so a spreadsheet does not read the leading + as a formula.
+        m.firstName, m.lastName, m.email, m.phone ? m.phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3") : "",
         m.birthMonth && m.birthDay ? `${m.birthMonth}/${m.birthDay}` : "",
         m.favoriteDish, m.diningFrequency, m.residency, m.heardAbout,
         m.emailConsent ? "yes" : "no", m.smsConsent ? "yes" : "no",
@@ -590,10 +619,12 @@ export function registerRoutes(app: Express) {
       throw new UserError("A member with that email or mobile number already exists.", 409);
     }
     const staffId = await validStaffId(restaurant.id, v.staffId);
-    const [member] = await db
+    const [created] = await db
       .insert(members)
       .values({ ...values, restaurantId: restaurant.id, entryMethod: v.entryMethod, staffId, notes: v.notes ?? null })
       .returning();
+    // A paper card was filled in at the restaurant, so it counts as visit one.
+    const member = v.entryMethod === "paper" ? (await recordVisit(restaurant, created, null, staffId)).member : created;
     const reward = await runAutomation(restaurant, member, "welcome", welcomeRewardFor(restaurant));
     res.json({ member, reward });
   }));
@@ -974,7 +1005,9 @@ export function registerRoutes(app: Express) {
   api.get("/automations", h(async (_req, res) => {
     const { restaurant } = ctxOf(res);
     await ensureAutomations(restaurant.id);
-    const list = await db.select().from(automations).where(eq(automations.restaurantId, restaurant.id));
+    const rows = await db.select().from(automations).where(eq(automations.restaurantId, restaurant.id));
+    const order: readonly string[] = AUTOMATION_TYPES;
+    const list = rows.sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type));
     const stats = await db
       .select({
         type: messages.automationType,
@@ -990,7 +1023,7 @@ export function registerRoutes(app: Express) {
 
   api.patch("/automations/:type", h(async (req, res) => {
     const { restaurant } = ctxOf(res);
-    const type = z.enum(["welcome", "birthday", "visit_goal"]).parse(req.params.type);
+    const type = z.enum(AUTOMATION_TYPES).parse(req.params.type);
     const v = automationSchema.parse(req.body);
     const [row] = await db.update(automations).set(v).where(and(eq(automations.restaurantId, restaurant.id), eq(automations.type, type))).returning();
     if (!row) throw new UserError("Automation not found.", 404);
@@ -1115,32 +1148,39 @@ export function registerRoutes(app: Express) {
   });
 }
 
-/** Background jobs: scheduled campaigns every minute, birthday offers every hour. */
-export function startJobs() {
-  const sendDue = async () => {
-    const due = await db
-      .select({ campaign: campaigns, restaurant: restaurants })
-      .from(campaigns)
-      .innerJoin(restaurants, eq(campaigns.restaurantId, restaurants.id))
-      .where(and(eq(campaigns.status, "scheduled"), lte(campaigns.scheduledAt, new Date())));
-    for (const { campaign, restaurant } of due) {
-      try {
-        await sendCampaign(restaurant, campaign);
-      } catch (err) {
-        const reason = err instanceof Error ? err.message : "Unknown error";
-        await db.update(campaigns).set({ status: "failed", failureReason: reason }).where(eq(campaigns.id, campaign.id));
-      }
+/** Sends every scheduled campaign whose time has come. */
+export async function sendDueCampaigns(): Promise<number> {
+  const due = await db
+    .select({ campaign: campaigns, restaurant: restaurants })
+    .from(campaigns)
+    .innerJoin(restaurants, eq(campaigns.restaurantId, restaurants.id))
+    .where(and(eq(campaigns.status, "scheduled"), lte(campaigns.scheduledAt, new Date())));
+  for (const { campaign, restaurant } of due) {
+    try {
+      await sendCampaign(restaurant, campaign);
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : "Unknown error";
+      await db.update(campaigns).set({ status: "failed", failureReason: reason }).where(eq(campaigns.id, campaign.id));
     }
-  };
-  const birthdays = async () => {
-    const all = await db
-      .select({ restaurant: restaurants })
-      .from(restaurants)
-      .innerJoin(automations, and(eq(automations.restaurantId, restaurants.id), eq(automations.type, "birthday"), eq(automations.enabled, true)));
-    for (const { restaurant } of all) await runBirthdayCheck(restaurant);
-  };
-  const safely = (job: () => Promise<void>) => () => job().catch((err) => console.error("Background job failed:", err));
-  setInterval(safely(sendDue), 60_000).unref();
-  setInterval(safely(birthdays), 3_600_000).unref();
-  setTimeout(safely(birthdays), 15_000).unref();
+  }
+  return due.length;
+}
+
+/** Sends birthday offers for every restaurant that has the birthday message turned on. */
+export async function sendBirthdayOffers(): Promise<number> {
+  const all = await db
+    .select({ restaurant: restaurants })
+    .from(restaurants)
+    .innerJoin(automations, and(eq(automations.restaurantId, restaurants.id), eq(automations.type, "birthday"), eq(automations.enabled, true)));
+  let sent = 0;
+  for (const { restaurant } of all) sent += await runBirthdayCheck(restaurant);
+  return sent;
+}
+
+/** Background jobs for an always-on server: scheduled campaigns every minute, birthday offers every hour. */
+export function startJobs() {
+  const safely = (job: () => Promise<unknown>) => () => job().catch((err) => console.error("Background job failed:", err));
+  setInterval(safely(sendDueCampaigns), 60_000).unref();
+  setInterval(safely(sendBirthdayOffers), 3_600_000).unref();
+  setTimeout(safely(sendBirthdayOffers), 15_000).unref();
 }
