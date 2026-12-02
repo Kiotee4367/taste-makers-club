@@ -165,6 +165,18 @@ function GuideSignup() {
   );
 }
 
+function HeroPhoto({ className }: { className: string }) {
+  return (
+    <img
+      src="/hero-restaurant.jpg"
+      alt="Three women laughing and sharing a meal at a restaurant table"
+      width={1200}
+      height={900}
+      className={`w-full rounded-2xl object-cover object-[center_35%] shadow-xl ${className}`}
+    />
+  );
+}
+
 const restaurantTypes: [typeof Coffee, string][] = [
   [UtensilsCrossed, "Full-service dining"],
   [Coffee, "Cafes and bakeries"],
@@ -188,6 +200,8 @@ export default function Landing() {
       <section className="bg-gradient-to-b from-blue-50/70 to-white px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
         <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
           <div>
+            {/* On phones and tablets the photo sits above the headline so it shows without scrolling. */}
+            <HeroPhoto className="mb-6 aspect-[16/9] lg:hidden" />
             <p className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
               <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden />
               Built only for restaurants
@@ -230,29 +244,30 @@ export default function Landing() {
             </ul>
           </div>
 
-          <div className="space-y-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+          <div>
+            <HeroPhoto className="hidden aspect-[3/2] lg:block" />
+            <div className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-xl lg:mx-8 lg:-mt-12">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold text-slate-900">Tuesday members-only offer</p>
                 <span className="whitespace-nowrap rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Sample data</span>
               </div>
-              <dl className="mt-5 grid grid-cols-3 gap-3 text-center">
+              <dl className="mt-3 grid grid-cols-3 gap-3 text-center">
                 {[
                   ["89", "Emails delivered", "text-blue-600"],
                   ["10.1%", "Clicked", "text-emerald-600"],
                   ["8", "Offers redeemed", "text-purple-600"],
                 ].map(([value, label, color]) => (
-                  <div key={label} className="flex flex-col-reverse rounded-xl bg-slate-50 px-2 py-4">
+                  <div key={label} className="flex flex-col-reverse rounded-xl bg-slate-50 px-2 py-3">
                     <dt className="mt-1 text-xs text-slate-600">{label}</dt>
                     <dd className={`text-2xl font-bold ${color}`}>{value}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-4 text-xs text-slate-500">An example of the campaign results screen. Your numbers will differ.</p>
+              <p className="mt-3 text-xs text-slate-500">An example of the campaign results screen. Your numbers will differ.</p>
             </div>
-            <figure className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <blockquote className="text-lg font-semibold leading-7 text-slate-900">Guests return at a 95% rate after their fourth visit.</blockquote>
-              <figcaption className="mt-2 text-sm text-slate-500">
+            <figure className="mt-4 px-4 text-center sm:px-8">
+              <blockquote className="font-semibold leading-7 text-slate-900">Guests return at a 95% rate after their fourth visit.</blockquote>
+              <figcaption className="mt-1 text-sm text-slate-500">
                 <Cite href={SOURCES.paytronix}>Paytronix 2026 Loyalty Report, as covered by Restaurant Dive</Cite>
               </figcaption>
             </figure>

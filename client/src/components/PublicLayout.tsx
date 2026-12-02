@@ -7,12 +7,12 @@ import { useMe } from "@/lib/api";
 export function Logo({ light }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-2">
-      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-purple-600 text-white">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-purple-600 text-white">
         <UtensilsCrossed className="h-5 w-5" aria-hidden />
       </span>
-      <span className="leading-tight">
-        <span className={`block text-base font-bold ${light ? "text-white" : "text-slate-900"}`}>Taste Makers Club</span>
-        <span className={`block text-xs ${light ? "text-slate-400" : "text-slate-500"}`}>Repeat business made simple</span>
+      <span className="hidden leading-tight min-[360px]:block">
+        <span className={`block whitespace-nowrap text-sm font-bold sm:text-base ${light ? "text-white" : "text-slate-900"}`}>Taste Makers Club</span>
+        <span className={`hidden whitespace-nowrap text-xs min-[420px]:block ${light ? "text-slate-400" : "text-slate-500"}`}>Repeat business made simple</span>
       </span>
     </span>
   );
@@ -30,7 +30,7 @@ export function PublicHeader() {
           <Link href="/guide" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 md:inline-block">
             Field guide
           </Link>
-          <Link href="/pricing" className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+          <Link href="/pricing" className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 sm:inline-block">
             Pricing
           </Link>
           {me.data ? (
