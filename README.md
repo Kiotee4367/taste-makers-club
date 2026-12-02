@@ -46,8 +46,9 @@ Each restaurant has its own login and its own private guest list.
 ## Put it online with Vercel
 
 1. In Vercel, open the project, go to **Storage**, choose **Create Database**,
-   pick **Neon** (Postgres), and connect it to this project. That adds the
-   `DATABASE_URL` setting for you.
+   pick **Supabase** or **Neon** (both are Postgres), and connect it to this
+   project. That adds the database address for you (`POSTGRES_URL` or
+   `DATABASE_URL`; the app reads either one).
 2. In **Settings > Environment Variables**, make sure these exist:
    `SESSION_SECRET` (any long random text) and `CRON_SECRET` (any long random
    text). Optional: `ADMIN_EMAIL` and `ADMIN_PASSWORD` to create the platform
@@ -61,7 +62,7 @@ Vercel runs two scheduled jobs (set up automatically): timed campaigns every
 
 | Name | Needed? | What it is |
 |---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL connection address |
+| `DATABASE_URL` (or `POSTGRES_URL`) | Yes | PostgreSQL connection address |
 | `SESSION_SECRET` | Yes | Long random text that protects logins |
 | `APP_BASE_URL` | Recommended | Your site address, used in links inside messages. On Vercel it defaults to the project's production address |
 | `CRON_SECRET` | On Vercel | Lets Vercel run the scheduled jobs |
